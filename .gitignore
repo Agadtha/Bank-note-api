@@ -1,0 +1,5 @@
+# pytohn env
+.venv/
+
+# Csv file
+*.csv
