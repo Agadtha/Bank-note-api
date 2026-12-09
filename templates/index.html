@@ -8,37 +8,167 @@
     <script src="{{ url_for('static', filename='predict.js') }}" defer></script>
 </head>
 <body>
-    <main class="panel">
-        <h1>Verifikasi Keaslian Uang Kertas</h1>
-        <p class="intro">Masukkan empat nilai fitur dari dataset. Gunakan titik untuk desimal.</p>
+    <main class="shell">
+        <section class="panel" aria-labelledby="page-title">
+            <header class="panel-header">
+                <p class="eyebrow">Banknote Authentication &middot; KNN Classifier</p>
+                <h1 id="page-title">Verifikasi Keaslian Uang Kertas</h1>
+                <p class="intro">
+                    Masukkan empat nilai ekstraksi fitur citra wavelet. Gunakan tanda titik (<code>.</code>) untuk angka desimal.
+                </p>
+            </header>
 
-        <form action="{{ url_for('predict') }}" method="post" id="prediction-form">
-            <fieldset>
-                <legend>Fitur hasil ekstraksi citra</legend>
-                <div class="feature-grid">
-                    <label for="variance">
-                        Variance
-                        <input id="variance" name="variance" type="number" step="any" required>
-                    </label>
-                    <label for="skewness">
-                        Skewness
-                        <input id="skewness" name="skewness" type="number" step="any" required>
-                    </label>
-                    <label for="curtosis">
-                        Curtosis
-                        <input id="curtosis" name="curtosis" type="number" step="any" required>
-                    </label>
-                    <label for="entropy">
-                        Entropy
-                        <input id="entropy" name="entropy" type="number" step="any" required>
-                    </label>
+            <div class="preset-bar" role="group" aria-label="Sampel uji demo">
+                <span class="preset-label">Sampel Uji:</span>
+                <div class="preset-actions">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        data-preset="genuine"
+                        data-variance="2.3718"
+                        data-skewness="7.4908"
+                        data-curtosis="0.015989"
+                        data-entropy="-1.7414"
+                    >Contoh Asli</button>
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        data-preset="counterfeit"
+                        data-variance="-1.4446"
+                        data-skewness="2.1438"
+                        data-curtosis="-0.47241"
+                        data-entropy="-1.6677"
+                    >Contoh Tidak Asli</button>
+                    <button type="button" class="btn-ghost" id="reset-btn">Reset</button>
                 </div>
-                <button type="submit">Verifikasi</button>
-            </fieldset>
-        </form>
+            </div>
 
-        <p id="prediction-status" role="status"></p>
-        <noscript>Aktifkan JavaScript untuk menjalankan prediksi.</noscript>
+            <form action="{{ url_for('predict') }}" method="post" id="prediction-form" novalidate>
+                <fieldset>
+                    <legend>Parameter Fitur Wavelet</legend>
+                    <div class="feature-grid">
+                        <div class="field">
+                            <label for="variance">
+                                Variance <span class="label-sub">Variansi citra</span>
+                            </label>
+                            <input
+                                id="variance"
+                                name="variance"
+                                type="number"
+                                step="any"
+                                inputmode="decimal"
+                                enterkeyhint="next"
+                                placeholder="cth. 2.3718"
+                                aria-describedby="variance-hint"
+                                required
+                            >
+                            <span id="variance-hint" class="hint">Rentang umum dataset: -7.0 s/d 7.0</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="skewness">
+                                Skewness <span class="label-sub">Kemiringan distribusi</span>
+                            </label>
+                            <input
+                                id="skewness"
+                                name="skewness"
+                                type="number"
+                                step="any"
+                                inputmode="decimal"
+                                enterkeyhint="next"
+                                placeholder="cth. 7.4908"
+                                aria-describedby="skewness-hint"
+                                required
+                            >
+                            <span id="skewness-hint" class="hint">Rentang umum dataset: -14.0 s/d 13.0</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="curtosis">
+                                Curtosis <span class="label-sub">Keruncingan kurva</span>
+                            </label>
+                            <input
+                                id="curtosis"
+                                name="curtosis"
+                                type="number"
+                                step="any"
+                                inputmode="decimal"
+                                enterkeyhint="next"
+                                placeholder="cth. 0.015989"
+                                aria-describedby="curtosis-hint"
+                                required
+                            >
+                            <span id="curtosis-hint" class="hint">Rentang umum dataset: -5.5 s/d 18.0</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="entropy">
+                                Entropy <span class="label-sub">Entropi citra</span>
+                            </label>
+                            <input
+                                id="entropy"
+                                name="entropy"
+                                type="number"
+                                step="any"
+                                inputmode="decimal"
+                                enterkeyhint="done"
+                                placeholder="cth. -1.7414"
+                                aria-describedby="entropy-hint"
+                                required
+                            >
+                            <span id="entropy-hint" class="hint">Rentang umum dataset: -8.5 s/d 2.5</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Verifikasi Keaslian</button>
+                </fieldset>
+            </form>
+
+            <section
+                id="prediction-status"
+                class="result-card"
+                role="status"
+                aria-live="polite"
+                hidden
+            >
+                <div class="result-top">
+                    <span class="result-badge" id="result-badge"></span>
+                    <span class="result-confidence" id="result-confidence"></span>
+                </div>
+                <p class="result-title" id="result-title"></p>
+                <p class="result-desc" id="result-desc"></p>
+
+                <div class="prob-list" id="prob-list" hidden>
+                    <div class="prob-item">
+                        <div class="prob-meta">
+                            <span>Probabilitas Asli</span>
+                            <span id="prob-genuine-val">0%</span>
+                        </div>
+                        <div class="prob-track" aria-hidden="true">
+                            <div class="prob-fill is-genuine" id="prob-genuine-bar"></div>
+                        </div>
+                    </div>
+                    <div class="prob-item">
+                        <div class="prob-meta">
+                            <span>Probabilitas Tidak Asli</span>
+                            <span id="prob-counterfeit-val">0%</span>
+                        </div>
+                        <div class="prob-track" aria-hidden="true">
+                            <div class="prob-fill is-counterfeit" id="prob-counterfeit-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <noscript>
+                <p class="noscript-note">Aktifkan JavaScript di browser Anda untuk menjalankan verifikasi.</p>
+            </noscript>
+
+            <footer class="panel-footer">
+                <span>Model: K-Nearest Neighbors (k=5)</span>
+                <span>Dataset: UCI Banknote Authentication</span>
+            </footer>
+        </section>
     </main>
 </body>
 </html>
