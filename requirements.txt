@@ -3,7 +3,7 @@ pandas
 matplotlib
 seaborn
 ucimlrepo
-scikit-learn
+scikit-learn==1.9.1
 flask
 gunicorn
 joblib

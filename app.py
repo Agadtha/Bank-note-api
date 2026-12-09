@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, jsonify, render_template, request
 import joblib
 import pandas as pd
 from flask_cors import CORS
@@ -11,6 +11,11 @@ model = joblib.load("model.pkl")
 scaler = joblib.load("scaler.pkl")
 
 FEATURES = ["variance", "skewness", "curtosis", "entropy"]
+
+
+@app.get("/")
+def index():
+    return render_template("index.html")
 
 
 @app.get("/health")
