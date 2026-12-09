@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verifikasi Keaslian Uang Kertas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='predict.js') }}" defer></script>
+</head>
+<body>
+    <main class="panel">
+        <h1>Verifikasi Keaslian Uang Kertas</h1>
+        <p class="intro">Masukkan empat nilai fitur dari dataset. Gunakan titik untuk desimal.</p>
+
+        <form action="{{ url_for('predict') }}" method="post" id="prediction-form">
+            <fieldset>
+                <legend>Fitur hasil ekstraksi citra</legend>
+                <div class="feature-grid">
+                    <label for="variance">
+                        Variance
+                        <input id="variance" name="variance" type="number" step="any" required>
+                    </label>
+                    <label for="skewness">
+                        Skewness
+                        <input id="skewness" name="skewness" type="number" step="any" required>
+                    </label>
+                    <label for="curtosis">
+                        Curtosis
+                        <input id="curtosis" name="curtosis" type="number" step="any" required>
+                    </label>
+                    <label for="entropy">
+                        Entropy
+                        <input id="entropy" name="entropy" type="number" step="any" required>
+                    </label>
+                </div>
+                <button type="submit">Verifikasi</button>
+            </fieldset>
+        </form>
+
+        <p id="prediction-status" role="status"></p>
+        <noscript>Aktifkan JavaScript untuk menjalankan prediksi.</noscript>
+    </main>
+</body>
+</html>
